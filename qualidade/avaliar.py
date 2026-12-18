@@ -1,9 +1,11 @@
 """Confere a fila contra o golden set, só com código (sem juiz LLM).
 
 Uso: python qualidade/avaliar.py
-Enquanto o motivo do Gemini não existir, as checagens de motivo aparecem como "sem motivo".
+Gera o motivo só dos leads do golden set (uma chamada ao Gemini por lead, com pausa).
+Sem GEMINI_API_KEY, os motivos vêm da frase-modelo do código, e também são conferidos.
 """
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -11,6 +13,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
+from fila.motivo import adicionar_motivos  # noqa: E402
 from fila.regras import ler_dados, montar_fila  # noqa: E402
 
 
@@ -28,9 +31,8 @@ def checar_motivo(item, caso, golden):
     a_mais = citados - set(item["criterios"])
     if a_mais:
         erros.append(f"motivo cita critério que não pontuou: {sorted(a_mais)}")
-    texto = item["motivo"].lower()
     for trecho in golden["proibido_em_todos"] + caso["proibido"]:
-        if trecho.lower() in texto:
+        if re.search(rf"\b{re.escape(trecho)}\b", item["motivo"], re.IGNORECASE):
             erros.append(f"motivo tem trecho proibido: '{trecho}'")
     fixo = caso["esperado"].get("motivo_fixo")
     if fixo and item["motivo"] != fixo:
@@ -80,12 +82,19 @@ def main():
     rodada_1, fora = montar_fila(leads, catalogo, ref)
     rodada_2, _ = montar_fila(leads, catalogo, ref)
 
+    ids_golden = {caso["lead_id"] for caso in golden["casos"]}
+    print("Gerando os motivos dos leads do golden set...")
+    adicionar_motivos(rodada_1, leads, catalogo, ref, so_ids=ids_golden)
+    por_id = {item["lead_id"]: item for item in rodada_1}
+
     passou = 0
     for caso in golden["casos"]:
         erros = checar_caso(caso, rodada_1, fora, golden)
         status = "PASSOU" if not erros else "FALHOU"
         passou += not erros
-        print(f"{caso['id']} {caso['lead_id']} {caso['tipo']:<11} {status}")
+        item = por_id.get(caso["lead_id"], {})
+        origem = " (frase-modelo)" if item.get("motivo_fallback") else ""
+        print(f"{caso['id']} {caso['lead_id']} {caso['tipo']:<11} {status}  {item.get('motivo', '')}{origem}")
         for erro in erros:
             print(f"      - {erro}")
 
@@ -95,9 +104,9 @@ def main():
     passou += r01
     print(f"R01 reprodutibilidade      {'PASSOU' if r01 else 'FALHOU'}")
 
-    sem_motivo = all("motivo" not in item for item in rodada_1)
     total = len(golden["casos"]) + 1
-    print(f"\nResultado: {passou}/{total} passaram" + (" (motivo ainda não gerado: checagens de motivo puladas)" if sem_motivo else ""))
+    fallbacks = sum(1 for i in ids_golden if por_id.get(i, {}).get("motivo_fallback"))
+    print(f"\nResultado: {passou}/{total} passaram · {fallbacks} motivos pela frase-modelo")
     return 0 if passou == total else 1
 
 
