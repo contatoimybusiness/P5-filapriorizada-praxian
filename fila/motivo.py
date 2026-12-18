@@ -89,9 +89,11 @@ def chamar_gemini(prompt, chave, modelo):
     corpo = {
         "systemInstruction": {"parts": [{"text": INSTRUCAO_SISTEMA}]},
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        # Forma responseMimeType + responseJsonSchema (M4 Aula 3): a API aceitou esta, e não a responseFormat.
         "generationConfig": {
             "temperature": 0,
-            "responseFormat": {"text": {"mimeType": "application/json", "schema": Motivo.model_json_schema()}},
+            "responseMimeType": "application/json",
+            "responseJsonSchema": Motivo.model_json_schema(),
         },
     }
     url = f"{BASE_GEMINI}/models/{modelo}:generateContent"
