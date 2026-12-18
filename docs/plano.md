@@ -76,12 +76,12 @@ A fila também roda sem o n8n, direto pelo Python, para o teste rápido.
 
 ## Critérios de aceite
 
-- [ ] O score é reproduzível: duas rodadas, a mesma ordem.
-- [ ] O motivo cita só critérios que pontuaram (conferido no golden set).
-- [ ] Nenhum critério usa idade, gênero ou nacionalidade, e o README explica por quê.
-- [ ] Todo JSON do modelo passa pelo schema antes de seguir.
-- [ ] Golden set rodado e registrado, com as falhas analisadas.
-- [ ] Nenhuma chave no repositório; só dados fictícios.
+- [x] O score é reproduzível: duas rodadas, a mesma ordem.
+- [x] O motivo cita só critérios que pontuaram (conferido no golden set).
+- [x] Nenhum critério usa idade, gênero ou nacionalidade, e o README explica por quê.
+- [x] Todo JSON do modelo passa pelo schema antes de seguir.
+- [x] Golden set rodado e registrado, com as falhas analisadas (`qualidade/resultados.md` e `docs/falha-conhecida.md`).
+- [x] Nenhuma chave no repositório; só dados fictícios.
 
 ## Etapas
 

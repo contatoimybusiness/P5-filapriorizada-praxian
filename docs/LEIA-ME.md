@@ -1,7 +1,5 @@
 # docs/
 
-Documentos do projeto (a construir):
-
-- plano do projeto e critérios do golden set;
-- falha conhecida: um caso em que a POC ainda erra, o porquê e o próximo passo;
-- link do vídeo de 2 minutos da demo.
+- `plano.md`: objetivo, escopo, regras, pesos, golden set e critérios de aceite;
+- `falha-conhecida.md`: onde a POC ainda erra, por quê, e o próximo passo;
+- `roteiro-video.md`: roteiro da demo de 2 minutos e o link do vídeo.
