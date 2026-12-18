@@ -34,7 +34,7 @@ fi
 passo "2/4 Serviço da fila (porta 8000)"
 python3 -m pip install -q -r requirements.txt
 pkill -f "uvicorn fila.servico" 2>/dev/null || true
-nohup python3 -m uvicorn fila.servico:app --host 0.0.0.0 --port 8000 >/tmp/servico_fila.log 2>&1 &
+TZ="America/Sao_Paulo" nohup python3 -m uvicorn fila.servico:app --host 0.0.0.0 --port 8000 >/tmp/servico_fila.log 2>&1 &
 for _ in $(seq 1 20); do
   curl -fs localhost:8000/saude >/dev/null 2>&1 && break; sleep 1
 done
