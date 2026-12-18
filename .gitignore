@@ -1,0 +1,10 @@
+# Segredos: o .env nunca vai para o Git (só o .env.example)
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Arquivo que o Google Drive cria em cada pasta
+desktop.ini
