@@ -1,7 +1,5 @@
 # qualidade/
 
-Avaliação da fila (a construir):
-
-- golden set com 10 casos (6 normais, 2 ambíguos, 2 adversariais), cada um com o critério "Passa se…";
-- script que confere os casos por código e checa que duas rodadas dão a mesma ordem;
-- registro das rodadas.
+- `golden_set.json`: 10 casos (6 normais, 2 ambíguos, 2 adversariais), cada um com o critério "Passa se…", mais o teste de reprodutibilidade;
+- `avaliar.py`: confere os casos só com código e checa se duas montagens da fila dão a mesma ordem. Uso: `python qualidade/avaliar.py`;
+- `resultados.md`: as duas rodadas registradas (11/11, mesma ordem).
