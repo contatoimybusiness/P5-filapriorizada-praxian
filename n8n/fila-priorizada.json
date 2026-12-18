@@ -1,0 +1,275 @@
+{
+  "id": "p05FilaPriorizada",
+  "name": "P05 - Fila priorizada com motivo",
+  "active": false,
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Executar fila",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a2",
+      "name": "Criar tabela p05_fila",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "p05_fila",
+        "columns": {
+          "column": [
+            {
+              "name": "rodada",
+              "type": "string"
+            },
+            {
+              "name": "data_referencia",
+              "type": "string"
+            },
+            {
+              "name": "situacao",
+              "type": "string"
+            },
+            {
+              "name": "posicao",
+              "type": "number"
+            },
+            {
+              "name": "lead_id",
+              "type": "string"
+            },
+            {
+              "name": "score",
+              "type": "number"
+            },
+            {
+              "name": "criterios",
+              "type": "string"
+            },
+            {
+              "name": "dias_sem_contato",
+              "type": "number"
+            },
+            {
+              "name": "recuperar",
+              "type": "boolean"
+            },
+            {
+              "name": "motivo",
+              "type": "string"
+            },
+            {
+              "name": "motivo_fallback",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      }
+    },
+    {
+      "id": "a3",
+      "name": "Criar tabela p05_falhas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "p05_falhas",
+        "columns": {
+          "column": [
+            {
+              "name": "rodada",
+              "type": "string"
+            },
+            {
+              "name": "erro",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      }
+    },
+    {
+      "id": "a4",
+      "name": "Pedir fila ao serviço",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/fila",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "servicoFilaP05",
+          "name": "Serviço da fila P05"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "a5",
+      "name": "Gravar na p05_fila",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        -100
+      ],
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "p05_fila"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a6",
+      "name": "Registrar falha",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        100
+      ],
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "p05_falhas"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "rodada": "={{ $now.toFormat('dd/MM/yyyy HH:mm') }}",
+            "erro": "={{ $json.error?.message ?? 'erro desconhecido' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "rodada",
+              "displayName": "rodada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "erro",
+              "displayName": "erro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Executar fila": {
+      "main": [
+        [
+          {
+            "node": "Criar tabela p05_fila",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar tabela p05_fila": {
+      "main": [
+        [
+          {
+            "node": "Criar tabela p05_falhas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar tabela p05_falhas": {
+      "main": [
+        [
+          {
+            "node": "Pedir fila ao serviço",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir fila ao serviço": {
+      "main": [
+        [
+          {
+            "node": "Gravar na p05_fila",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
