@@ -1,6 +1,9 @@
 # Segredos: o .env nunca vai para o Git (só o .env.example)
 .env
 
+# Saída gerada a cada rodada (as rodadas registradas ficam em qualidade/)
+saida/
+
 # Python
 __pycache__/
 *.pyc
